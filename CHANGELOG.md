@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.10.2 (01/12/2026)
+
+### Corrigido
+- Wallpaper web com vídeo ou som aparecia nos controles de mídia do Windows (o painel de volume, as teclas de mídia do teclado e programas como o Lume) como "msedgewebview2.exe tocando", com o título do vídeo. Agora nenhum wallpaper aparece ali, e o som e o espectro dos wallpapers reativos continuam funcionando.
+
 ## 2.10.1 (21/11/2026)
 
 ### Corrigido

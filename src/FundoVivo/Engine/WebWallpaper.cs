@@ -54,9 +54,12 @@ public sealed class WebWallpaper : IWallpaper
     {
         // A failed creation is not kept forever: the next web wallpaper tries again.
         if (_environment is { IsFaulted: true } or { IsCanceled: true }) _environment = null;
+        // HardwareMediaKeyHandling off keeps a page's <video>/<audio> out of the Windows media controls (volume flyout,
+        // media keys, GlobalSystemMediaTransportControlsSessionManager). All features go in one --disable-features:
+        // a second copy of the switch replaces the first.
         return _environment ??= CoreWebView2Environment.CreateAsync(null, AppPaths.WebViewData, new CoreWebView2EnvironmentOptions
         {
-            AdditionalBrowserArguments = "--autoplay-policy=no-user-gesture-required --disable-features=msSmartScreenProtection,msEdgeTranslate",
+            AdditionalBrowserArguments = "--autoplay-policy=no-user-gesture-required --disable-features=msSmartScreenProtection,msEdgeTranslate,HardwareMediaKeyHandling",
         });
     }
 

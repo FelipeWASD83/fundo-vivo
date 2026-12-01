@@ -32,7 +32,12 @@ motor ─► %LOCALAPPDATA%\FundoVivo\state.json (estado de cada monitor) ─►
   (`applyUserProperties`, `applyGeneralProperties` com o fps do monitor, `setPaused`) e
   `wallpaperRegisterAudioListener` (128 valores: 64 faixas do canal esquerdo e 64 do direito, ~30 por segundo).
   Os listeners de mídia (capa, título da música) são aceitos e ficam mudos. Pausar = `setPaused(true)`, controller
-  invisível, `TrySuspendAsync` e memória em `Low`.
+  invisível, `TrySuspendAsync` e memória em `Low`. **`HardwareMediaKeyHandling` vai no `--disable-features`**
+  (2.10.2): sem ele, página com `<video>`/`<audio>` com som aparecia nos controles de mídia do Windows como
+  `msedgewebview2.exe` "Playing" com o título do vídeo (o Lume via isso). Conferido em 01/12/2026 com o WebView2 158:
+  com o flag, zero sessões no `GlobalSystemMediaTransportControlsSessionManager` e o vídeo tocando; sem ele, uma
+  (mudo não aparece em nenhum dos dois casos). Feature nova entra no **mesmo** `--disable-features`, separada por
+  vírgula: um segundo `--disable-features` substitui o primeiro.
 - **Áudio** (`AudioSpectrum`): loopback WASAPI por COM direto, sem NAudio; só roda enquanto um wallpaper web pediu
   áudio, não está pausado e a opção está ligada.
 - **Mouse** (`EngineHost.OnRawInput`): raw input com `RIDEV_INPUTSINK`, ligado só quando há wallpaper web; se o que
