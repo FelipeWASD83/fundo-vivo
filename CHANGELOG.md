@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.10.3 (29/12/2026)
+
+### Corrigido
+- Desmarcar "abrir com o Windows" não adiantava para quem instalou pelo Desktop Glow: o instalador também cria uma tarefa agendada que abre o Fundo Vivo mais cedo, e ela continuava ligada. Agora o botão liga e desliga as duas coisas, e mostra ligado quando qualquer uma delas for abrir o programa.
+- Se o Fundo Vivo tinha sido desativado no Gerenciador de Tarefas, marcar "abrir com o Windows" nos ajustes não fazia efeito. Agora faz, e o botão aparece desmarcado enquanto o Windows estiver barrando.
+
 ## 2.10.2 (01/12/2026)
 
 ### Corrigido

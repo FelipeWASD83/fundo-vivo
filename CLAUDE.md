@@ -270,6 +270,10 @@ motor ─► %LOCALAPPDATA%\FundoVivo\state.json (estado de cada monitor) ─►
   lado de `app\`) ele recusa e manda usar git e `compilar.ps1`, como o Clave.
 - **Cena do Wallpaper Engine não é desenhada pelo Fundo Vivo**: formato proprietário (`scene.pkg`, texturas `.tex`,
   shaders próprios). Ela entra só convertida em vídeo pelo próprio Wallpaper Engine (1.3.0). Não prometer mais que isso.
+- **"Abrir com o Windows" manda em duas coisas** (2.10.3, `StartupEntry`): o valor no Run e a tarefa agendada
+  "Desktop Glow - Fundo Vivo", que o setup do `desktop-glow` cria. Até a 2.10.2 o botão só mexia no Run, e o programa
+  seguia abrindo no logon pela tarefa (caso real no PC dele em 29/12/2026). A tarefa é desligada, não apagada, e só se
+  abrir esta cópia do programa. O veto do Gerenciador de Tarefas (`StartupApproved`) também é lido e limpo.
 - **Configuração sempre relida antes de gravar** (`SettingsWindow.Mutate`): o motor grava o "pausar tudo" do ícone da
   bandeja no mesmo arquivo.
 - **Conversão** (`Core/VideoConverter.cs`): ffmpeg do PATH, `h264_nvenc` e, se falhar, `libx264`; a cópia vai para

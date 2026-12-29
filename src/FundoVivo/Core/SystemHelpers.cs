@@ -59,24 +59,67 @@ public static class ProcessTree
     }
 }
 
+/// <summary>
+/// Starting with Windows. Two things can open the app at logon: its value in the Run key and, when the Desktop Glow setup
+/// installed it, a scheduled task that runs ahead of the startup queue. The switch has to rule both.
+/// </summary>
 public static class StartupEntry
 {
     const string Key = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    // where the Task Manager writes that the person turned an entry off (odd first byte)
+    const string ApprovedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
     const string Name = "FundoVivo";
+    const string TaskName = "Desktop Glow - Fundo Vivo";
 
     public static bool Enabled
+    {
+        get => RunEnabled || TaskEnabled;
+        set
+        {
+            using (var approved = Registry.CurrentUser.OpenSubKey(ApprovedKey, true)) approved?.DeleteValue(Name, false);
+            using (var k = Registry.CurrentUser.CreateSubKey(Key))
+            {
+                if (value) k.SetValue(Name, $"\"{AppPaths.ExePath}\" --engine");
+                else k.DeleteValue(Name, false);
+            }
+            // turned off, not deleted: turning the switch on again brings the early start back
+            WithTask(task => { if ((bool)task.Enabled != value) task.Enabled = value; return true; });
+        }
+    }
+
+    static bool RunEnabled
     {
         get
         {
             using var k = Registry.CurrentUser.OpenSubKey(Key);
-            return k?.GetValue(Name) is string v && v.Contains(AppPaths.ExePath, StringComparison.OrdinalIgnoreCase);
+            if (k?.GetValue(Name) is not string v || !v.Contains(AppPaths.ExePath, StringComparison.OrdinalIgnoreCase)) return false;
+            using var approved = Registry.CurrentUser.OpenSubKey(ApprovedKey);
+            return approved?.GetValue(Name) is not byte[] { Length: > 0 } state || (state[0] & 1) == 0;
         }
-        set
+    }
+
+    static bool TaskEnabled => WithTask(task => (bool)task.Enabled);
+
+    /// <summary>Runs the action on the task, if it exists and opens this copy of the app; false when there is none.</summary>
+    static bool WithTask(Func<dynamic, bool> action)
+    {
+        var type = Type.GetTypeFromProgID("Schedule.Service");
+        if (type == null) return false;
+        dynamic service = Activator.CreateInstance(type);
+        try
         {
-            using var k = Registry.CurrentUser.CreateSubKey(Key);
-            if (value) k.SetValue(Name, $"\"{AppPaths.ExePath}\" --engine");
-            else k.DeleteValue(Name, false);
+            dynamic task;
+            try
+            {
+                service.Connect();
+                task = service.GetFolder("\\").GetTask(TaskName);
+            }
+            catch (Exception e) when (e is IOException or COMException or UnauthorizedAccessException) { return false; }
+            string xml = task.Xml;
+            string exe = System.Security.SecurityElement.Escape(AppPaths.ExePath);
+            return xml.Contains(exe, StringComparison.OrdinalIgnoreCase) && action(task);
         }
+        finally { Marshal.FinalReleaseComObject(service); }
     }
 }
 
