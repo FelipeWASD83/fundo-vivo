@@ -115,9 +115,8 @@ public static class StartupEntry
                 task = service.GetFolder("\\").GetTask(TaskName);
             }
             catch (Exception e) when (e is IOException or COMException or UnauthorizedAccessException) { return false; }
-            string xml = task.Xml;
-            string exe = System.Security.SecurityElement.Escape(AppPaths.ExePath);
-            return xml.Contains(exe, StringComparison.OrdinalIgnoreCase) && action(task);
+            string xml = System.Net.WebUtility.HtmlDecode((string)task.Xml);
+            return xml.Contains(AppPaths.ExePath, StringComparison.OrdinalIgnoreCase) && action(task);
         }
         finally { Marshal.FinalReleaseComObject(service); }
     }
