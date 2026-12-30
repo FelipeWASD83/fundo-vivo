@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.11.0 (29/12/2026)
+
+### Novo
+- O Fundo Vivo guarda os últimos doze wallpapers que estiveram em alguma tela. Com o Leme aberto, dá para voltar a qualquer um deles direto do bloco do Fundo Vivo, além de pausar e passar para o próximo da playlist. Só entra por ali o que já está nessa lista.
+
 ## 2.10.3 (29/12/2026)
 
 ### Corrigido

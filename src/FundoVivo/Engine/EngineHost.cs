@@ -135,6 +135,7 @@ public sealed class EngineHost : NativeWindow
         _monitors = Monitors.Enumerate();
         if (Monitors.Reconcile(_config, _monitors))
             _config = ConfigStore.Mutate(c => Monitors.Reconcile(c, _monitors));
+        if (Recents.IsOld(_config)) _config = ConfigStore.Mutate(Recents.Note);
 
         foreach (var id in _slots.Keys.ToList())
         {
@@ -618,6 +619,20 @@ public sealed class EngineHost : NativeWindow
                     string only = node["monitor"]?.ToString();
                     foreach (string id in _config.Playlists.Where(kv => kv.Value?.Entries.Count > 0 && (only == null || kv.Key == only)).Select(kv => kv.Key).ToList())
                         Advance(id);
+                    Rebuild(false);
+                    break;
+                case "recent":
+                    // {"cmd":"recent","item":<itemId>[,"monitor":<id>]}: one of the last wallpapers, on one monitor or on all
+                    string item = node["item"]?.ToString(), where = node["monitor"]?.ToString();
+                    _config = ConfigStore.Mutate(c =>
+                    {
+                        foreach (var m in Monitors.Enumerate().Where(m => where == null || m.Id == where))
+                        {
+                            if (Recents.For(c, item, m) is not { } ready) continue;
+                            c.Monitors[m.Id] = ready;
+                            if (c.Playlists.TryGetValue(m.Id, out var pl) && pl != null) pl.Changed = DateTime.Now;
+                        }
+                    });
                     Rebuild(false);
                     break;
                 case "pan" when AppPaths.TestMode:

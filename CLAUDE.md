@@ -225,6 +225,10 @@ motor ─► %LOCALAPPDATA%\FundoVivo\state.json (estado de cada monitor) ─►
 - **Programas que pausam tudo** (2.3.0, `Pause.Programs`): nome do processo, pausar ou tirar da memória; tirar
   ganha. A lista de processos é lida no máximo a cada 2 s, só os nomes (nenhum handle no processo de ninguém, como a
   ilha faz pelo anti-cheat). Estados `paused-program` e `unloaded-program`, e o nome vai no `state.json` (`program`).
+- **Recentes** (2.11.0, `Core/Recent.cs`): `AppConfig.Recent` guarda os últimos 12 wallpapers que estiveram numa tela, com a
+  miniatura quando há. O `Rebuild` anota; `{"cmd":"recent","item":...,"monitor":...}` no `WM_COPYDATA` põe um de volta, e só o
+  que está na lista. Quem usa é o Leme (contrato em `leme/docs/contrato-dos-apps.md`), que também lê o `state.json` e o
+  `config.json`: mudar nome de campo desses dois quebra o bloco de lá.
 - **Linha de comando** (2.3.0, `Core/Cli.cs`): `--pause`, `--resume`, `--toggle-pause` e `--next [monitor]` viram
   comandos `pause` e `next` no `WM_COPYDATA`; `--set <monitor> <arquivo ou nome>` resolve como um clique (põe na
   biblioteca o arquivo que não estiver lá). Sem console: código de saída 0, 2 (fazendo o vídeo antes) ou 1, e o

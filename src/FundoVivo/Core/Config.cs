@@ -11,7 +11,7 @@ public enum FullscreenAction { Pause, Unload, Keep }
 public enum AppTheme { System, Light, Dark }
 
 /// <summary>What is shown on one monitor. Everything the engine needs, so it never scans the library.</summary>
-public sealed class MonitorAssignment
+public class MonitorAssignment
 {
     public string ItemId { get; set; }
     public WallpaperType Type { get; set; }
@@ -122,6 +122,8 @@ public sealed class AppConfig
     public PauseSettings Pause { get; set; } = new();
     /// <summary>By monitor id.</summary>
     public Dictionary<string, Playlist> Playlists { get; set; } = new();
+    /// <summary>The last wallpapers that were on a monitor, newest first (Recents).</summary>
+    public List<RecentWallpaper> Recent { get; set; } = new();
     public bool WebMouse { get; set; } = true;
     public bool WebAudio { get; set; } = true;
     public bool PausedByUser { get; set; }
